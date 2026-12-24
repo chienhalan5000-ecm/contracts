@@ -1,4 +1,3 @@
-# Breaking changes the owner has accepted. One per line: the path and the text as compat.mjs prints them, then the ticket.
-# Example:
-#   POST /events/pricing/pricing.dev.pinged.schema.json API path removed without deprecation (ECM-7)
-# Remove a line once the change is on main.
+Breaking changes the owner has accepted, one per line: what compat.mjs prints, then the ticket. README.md has an example.
+There are no comments in this file: a line counts as soon as it contains the path and the text of a change.
+Remove a line once the change is on main.

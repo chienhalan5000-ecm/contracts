@@ -48,9 +48,13 @@ consumers read new events, new consumers read old events.
 
 For everything else, publish a new event type next to the old one, for example `pricing.price.changed_v2`:
 
-1. contracts: add the new type. 2. Publisher: send both. 3. Consumers: move to the new one. 4. Publisher: stop sending the
-   old one. 5. contracts: remove it. This last step is a breaking change; the owner accepts it with a line in
-   `accepted-breaks.txt`.
+1. contracts: add the new type.
+2. Publisher: send both.
+3. Consumers: move to the new one.
+4. Publisher: stop sending the old one.
+5. contracts: remove it. This is a breaking change; the owner accepts it with a line in `accepted-breaks.txt`:
+
+       POST /events/pricing/pricing.dev.pinged.schema.json API path removed without deprecation (ECM-7)
 
 The order of an ordinary change is contracts, consumers, publisher (ADR 0003).
 

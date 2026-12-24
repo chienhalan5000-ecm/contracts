@@ -20,7 +20,7 @@ for (const file of files) {
   }
   if (file !== 'events/message.schema.json') {
     const type = basename(file, '.schema.json');
-    if (!/^[a-z]+(\.[a-z][a-z_]*)+$/.test(type) || !type.startsWith(`${basename(dirname(file))}.`))
+    if (!/^[a-z]+(\.[a-z][a-z0-9_]*)+$/.test(type) || !type.startsWith(`${basename(dirname(file))}.`))
       wrong('the path must be events/<service>/<service>.<what>.<happened>.schema.json, in lower case');
     if (schema.title !== type) wrong(`title must be ${type}`);
   }
