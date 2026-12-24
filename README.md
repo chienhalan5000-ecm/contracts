@@ -24,7 +24,8 @@ Schemas are JSON Schema 2020-12, APIs are OpenAPI 3.1. Needs Node.js 26:
    `events/pricing/pricing.price.changed.schema.json`. Start from `pricing.dev.pinged`.
 3. Say in `description` when it is sent and which field is the Kafka key. Describe every field: unit, currency, time zone.
 4. Give at least one example with invented data.
-5. Open a pull request. **The owner approves every new event and every change**, because other services will depend on it.
+5. **The owner approves every new event and every change on the ticket, before the work starts**, because other services will
+   depend on it: the ticket description names the event, its fields and its key. Then open a pull request; it merges on green CI.
 
 Rules, checked by `npm run check` where a machine can:
 
