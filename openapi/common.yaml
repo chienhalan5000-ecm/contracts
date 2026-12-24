@@ -11,14 +11,22 @@ paths:
       summary: The process answers. The container health check uses it.
       responses:
         '200':
-          description: Alive. Only the status counts, the body differs between services.
+          description: Alive
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
   /readyz:
     get:
       operationId: readyz
       summary: The service can work, which means that its database answers
       responses:
         '200':
-          description: Ready. Only the status counts, the body differs between services.
+          description: Ready
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Health'
         '503':
           $ref: '#/components/responses/Problem'
 components:
@@ -26,12 +34,18 @@ components:
     Problem:
       description: >-
         Every error (RFC 9457). 400: the body is not JSON. 404: it does not exist or belongs to someone else.
-        422: it can be read but is not accepted. 5xx: the cause is only in the log, under trace_id.
+        422: it can be read but is not accepted. 503: a store does not answer, try again later. 5xx: the cause is only in the log, under trace_id.
       content:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
   schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          const: ok
     Problem:
       description: Decide by the HTTP status. The texts are for people and can change. Ignore members you do not know.
       type: object
