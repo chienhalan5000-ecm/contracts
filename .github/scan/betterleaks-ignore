@@ -1,0 +1,5 @@
+# Values that look like secrets and are not. One SHA-256 of the exact value per line (`betterleaks fingerprint`, or the
+# log of the failed scan), with the reason above it. Never add a real secret: replace it at its source instead.
+
+# events/message.schema.json: the invented id used in all examples, here next to the word "key"
+cc40d3acb7f7d8acefa3ef6b82d084ccf907938468eea4cd5fe4887ffb2b4457
