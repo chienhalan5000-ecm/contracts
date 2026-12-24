@@ -27,7 +27,8 @@ jobs:
       - run: npm ci
       - run: npm run check
       - name: The change does not break a service
-        if: github.event_name == 'pull_request' || github.event.before != '0000000000000000000000000000000000000000'
+        # Also after a failed check, so that one run shows everything. The first push of a repo has nothing to compare.
+        if: ${{ !cancelled() && github.event.before != '0000000000000000000000000000000000000000' }}
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node compat.mjs "$BEFORE"
