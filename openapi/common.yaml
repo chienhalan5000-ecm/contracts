@@ -1,0 +1,78 @@
+# Parts that every service has. The OpenAPI file of a service refers to them, for example
+#   $ref: common.yaml#/components/responses/Problem
+openapi: 3.1.0
+info:
+  title: Shared parts of the ECM APIs
+  version: 0.1.0
+paths:
+  /healthz:
+    get:
+      operationId: healthz
+      summary: The process answers. The container health check uses it.
+      responses:
+        '200':
+          description: Alive. Only the status counts, the body differs between services.
+  /readyz:
+    get:
+      operationId: readyz
+      summary: The service can work, which means that its database answers
+      responses:
+        '200':
+          description: Ready. Only the status counts, the body differs between services.
+        '503':
+          $ref: '#/components/responses/Problem'
+components:
+  responses:
+    Problem:
+      description: >-
+        Every error (RFC 9457). 400: the body is not JSON. 404: it does not exist or belongs to someone else.
+        422: it can be read but is not accepted. 5xx: the cause is only in the log, under trace_id.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+  schemas:
+    Problem:
+      description: Decide by the HTTP status. The texts are for people and can change. Ignore members you do not know.
+      type: object
+      required: [title, status]
+      properties:
+        type:
+          description: Missing means about:blank, so the status says it all (RFC 9457, section 4.2.1).
+          type: string
+          format: uri-reference
+        title:
+          description: The name of the HTTP status.
+          type: string
+        status:
+          description: The same number as the HTTP status.
+          type: integer
+          minimum: 400
+          maximum: 599
+        detail:
+          description: What went wrong with this request. Missing when only the log may know.
+          type: string
+        errors:
+          description: One text for each field that was not accepted.
+          type: array
+          items:
+            type: string
+        trace_id:
+          description: Finds the log lines and the trace of this request. Missing on /healthz and /readyz, which have no trace.
+          type: string
+          pattern: ^[0-9a-f]{32}$
+      # Real answers of the skeletons of pricing and search, 2026-12-24.
+      examples:
+        - type: about:blank
+          title: Unprocessable Entity
+          status: 422
+          detail: The request is not valid
+          errors: ['id: Invalid UUID']
+          trace_id: 857cab85e07f5393c70ad468b080f56e
+        - type: about:blank
+          title: Internal Server Error
+          status: 500
+          trace_id: 60de531ae5e385edd645c1002d85f87c
+        - title: Service Unavailable
+          status: 503
+          detail: The service is not ready.

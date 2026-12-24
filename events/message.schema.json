@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kafka message",
+  "description": "Every message in a topic <service>.events, as the outbox relay writes it. Kafka stores bytes: header values are UTF-8 text, the value is UTF-8 JSON. The relay sends each message at least once.",
+  "type": "object",
+  "required": ["key", "headers", "value"],
+  "properties": {
+    "key": {
+      "description": "aggregate_id: the id of the order, product or shop. Messages with the same key arrive in order.",
+      "type": "string",
+      "minLength": 1
+    },
+    "headers": {
+      "description": "Header names are lower case. Ignore a header you do not know.",
+      "type": "object",
+      "required": ["event_id", "type", "version"],
+      "properties": {
+        "event_id": {
+          "description": "Unique for one event. A repeated message has the same one: store it and skip what you have seen.",
+          "type": "string",
+          "format": "uuid"
+        },
+        "type": {
+          "description": "Starts with the name of the service that owns the topic. Names the schema of the value: events/<service>/<type>.schema.json. Skip a type you do not know.",
+          "type": "string",
+          "pattern": "^[a-z]+\\..+$"
+        },
+        "version": {
+          "description": "Version of the aggregate after this event, a decimal number as text. Ignore an event that is not newer than what you have. This is not the version of the schema.",
+          "type": "string",
+          "pattern": "^[0-9]+$"
+        },
+        "traceparent": {
+          "description": "W3C trace context of the request that caused the event. Missing when there was no trace.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{2}-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"
+        }
+      }
+    },
+    "value": {
+      "description": "The payload. Its schema is in the file named after the type.",
+      "type": "object"
+    }
+  },
+  "examples": [
+    {
+      "key": "5f0c1d5e-7b1a-4c55-9d0e-0d6a3c1f2b7a",
+      "headers": {
+        "event_id": "0b8f6c1e-3a52-4f0e-8a55-7a1b7f1d2c3e",
+        "type": "pricing.dev.pinged",
+        "version": "7",
+        "traceparent": "00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01"
+      },
+      "value": { "id": "5f0c1d5e-7b1a-4c55-9d0e-0d6a3c1f2b7a", "version": 7 }
+    }
+  ]
+}

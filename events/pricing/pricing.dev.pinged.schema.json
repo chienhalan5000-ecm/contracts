@@ -1,0 +1,12 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "pricing.dev.pinged",
+  "description": "Sample event of the service skeletons, sent only when APP_ENV is dev. Removed in ECM-7. Key: id.",
+  "type": "object",
+  "required": ["id", "version"],
+  "properties": {
+    "id": { "description": "The pinged id.", "type": "string", "format": "uuid" },
+    "version": { "description": "How often it was pinged. Same number as the header.", "type": "integer", "minimum": 1 }
+  },
+  "examples": [{ "id": "5f0c1d5e-7b1a-4c55-9d0e-0d6a3c1f2b7a", "version": 7 }]
+}
