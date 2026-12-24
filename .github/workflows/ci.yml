@@ -28,7 +28,10 @@ jobs:
       - run: npm run check
       - name: The change does not break a service
         # Also after a failed check, so that one run shows everything. The first push of a repo has nothing to compare.
-        if: ${{ !cancelled() && github.event.before != '0000000000000000000000000000000000000000' }}
+        # Not only `before != '000...'`: a pull request has no `before`, and GitHub takes null and '000...' for equal.
+        if: >-
+          ${{ !cancelled() && (github.event_name == 'pull_request' ||
+          github.event.before != '0000000000000000000000000000000000000000') }}
         env:
           BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
         run: node compat.mjs "$BEFORE"
