@@ -22,7 +22,7 @@ Schemas are JSON Schema 2020-12, APIs are OpenAPI 3.1. Needs Node.js 26:
 1. Its spec is approved and names the event. No spec, no event.
 2. Add `events/<service>/<service>.<what>.<happened>.schema.json`, for example
    `events/pricing/pricing.price.changed.schema.json`. Start from `pricing.dev.pinged`.
-3. Say in `description` when it is sent and which field is the Kafka key. Describe every field: unit, currency, time zone.
+3. Say in `description` when it is sent and which field is the Kafka key. Describe every field: unit, time zone.
 4. Give at least one example with invented data.
 5. **The owner approves every new event and every change on the ticket, before the work starts**, because other services will
    depend on it: the ticket description names the event, its fields and its key. Then open a pull request; it merges on green CI.
@@ -30,7 +30,8 @@ Schemas are JSON Schema 2020-12, APIs are OpenAPI 3.1. Needs Node.js 26:
 Rules, checked by `npm run check` where a machine can:
 
 - Carry what consumers need, so that they do not have to call back, and nothing else. Avoid personal data: send an id.
-- Money is an integer in the smallest unit plus a currency code. Times are RFC 3339 in UTC.
+- Money is an integer in the smallest unit of the marketplace's one currency: 150000 is 150.000đ. No currency, language or country code: another
+  country gets a marketplace of its own (ADR 0029 in `infra`). Times are RFC 3339 in UTC.
 - Require only what will always be there. A required field can never be removed.
 - Never forbid unknown fields. Consumers ignore them, and this is what makes new fields possible.
 - Use an enum only when a new value should be a breaking change.
