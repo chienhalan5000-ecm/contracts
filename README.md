@@ -29,7 +29,10 @@ Schemas are JSON Schema 2020-12, APIs are OpenAPI 3.1. Needs Node.js 26:
 
 Rules, checked by `npm run check` where a machine can:
 
-- Carry what consumers need, so that they do not have to call back, and nothing else. Avoid personal data: send an id.
+- Carry what consumers need, so that they do not have to call back, and nothing else.
+- **Personal data is forbidden:** no name, phone number, email, address or bank account of a user, in no field and no header. Send the id. A service
+  that needs the data reads it with this id from the API of the service that owns it. Reason: an event that fails goes unchanged to a dead-letter
+  topic, which has no time limit, so the data of a person would stay there for ever.
 - Money is an integer in the smallest unit of the marketplace's one currency: 150000 is 150.000đ. No currency, language or country code: another
   country gets a marketplace of its own (ADR 0029 in `infra`). Times are RFC 3339 in UTC.
 - Require only what will always be there. A required field can never be removed.
