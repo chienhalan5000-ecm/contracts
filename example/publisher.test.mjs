@@ -1,12 +1,10 @@
-// How a service uses a schema in its own tests. This one plays pricing; copy the pattern, not the file.
+// How a service uses a schema in its own tests. This one plays pricing; the import is the same there.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
+import schema from '@chienhalan5000-ecm/contracts/events/pricing/pricing.dev.pinged.schema.json' with { type: 'json' };
 import Ajv from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 
-// In a service: test/contracts/..., copied from a tag of this repo (README.md, "Use a schema in a service").
-const schema = JSON.parse(readFileSync('events/pricing/pricing.dev.pinged.schema.json', 'utf8'));
 const ajv = addFormats(new Ajv());
 
 // In a service: call the API, then read the payload from the outbox table.

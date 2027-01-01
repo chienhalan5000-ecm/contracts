@@ -1,12 +1,30 @@
 {
-  "name": "contracts",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@chienhalan5000-ecm/contracts",
+  "version": "0.2.0",
+  "description": "The Kafka events and shared API parts of the ECM services, for their tests",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chienhalan5000-ecm/contracts.git"
+  },
+  "license": "UNLICENSED",
   "type": "module",
   "engines": {
     "node": "26.15.1"
   },
+  "files": [
+    "events",
+    "openapi"
+  ],
+  "exports": {
+    "./events/*": "./events/*",
+    "./openapi/*": "./openapi/*"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com",
+    "access": "restricted"
+  },
   "scripts": {
+    "build": "npm run check",
     "check": "node check.mjs && node --test 'test/*.test.mjs' 'example/*.test.mjs'",
     "compat": "node compat.mjs"
   },

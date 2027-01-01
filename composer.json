@@ -1,0 +1,6 @@
+{
+    "name": "chienhalan5000-ecm/contracts",
+    "description": "The Kafka events and shared API parts of the ECM services, for their tests.",
+    "type": "library",
+    "license": "proprietary"
+}
