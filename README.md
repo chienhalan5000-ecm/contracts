@@ -72,8 +72,7 @@ Copy the files you publish or consume from a tag, and write the tag down:
     git -C ../contracts show $tag:events/pricing/pricing.dev.pinged.schema.json > test/contracts/pricing.dev.pinged.schema.json
     echo $tag > test/contracts/VERSION
 
-A copy, because the CI of one private repo cannot read another one without a secret, and because a service should move to
-a new version when it is ready. Never edit the copy.
+A copy, because a service should move to a new version when it is ready. Never edit the copy.
 
 - Publisher: check the payload in the outbox table against the schema, with unknown fields forbidden.
 - Consumer: feed the examples of the schema to the event handler.
