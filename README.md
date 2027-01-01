@@ -1,7 +1,8 @@
 # contracts
 
 What the services of ECM promise each other: the Kafka messages (`events/`) and the shared parts of the HTTP APIs
-(`openapi/`). Machines read these files in tests; no service loads them at run time.
+(`openapi/`). Machines read these files in tests; no service loads them at run time. Every tag is a version, which services
+install as an npm package, a Go module or a Composer package.
 
 | File                                  | What it is                                                                 |
 | ------------------------------------- | -------------------------------------------------------------------------- |
@@ -65,30 +66,57 @@ The order of an ordinary change is contracts, consumers, publisher (ADR 0003).
 
 ## Use a schema in a service
 
-Copy the files you publish or consume from a tag, and write the tag down:
+Install a version as a dependency of the tests only, so that the image of the service does not have it. Never copy a schema
+into a service. A service moves to a new version by its own pull request, when it is ready.
 
-    tag=v0.1.0
-    mkdir -p test/contracts
-    git -C ../contracts show $tag:events/pricing/pricing.dev.pinged.schema.json > test/contracts/pricing.dev.pinged.schema.json
-    echo $tag > test/contracts/VERSION
+**NestJS**, from GitHub Packages. `.npmrc` and the token are the same as for `nest-platform`, see its README; the service repo
+needs read access to this package too ("Manage Actions access", role Read, on the web only).
 
-A copy, because a service should move to a new version when it is ready. Never edit the copy.
+    npm install --save-dev --save-exact @chienhalan5000-ecm/contracts@0.2.0
 
-- Publisher: check the payload in the outbox table against the schema, with unknown fields forbidden.
-- Consumer: feed the examples of the schema to the event handler.
+    import schema from '@chienhalan5000-ecm/contracts/events/pricing/pricing.dev.pinged.schema.json' with { type: 'json' };
 
-`example/publisher.test.mjs` shows both in 30 lines. In Go, `github.com/santhosh-tekuri/jsonschema/v6` reads the same
-files (not tried here yet).
+**Go**, from the git tag. Import it only in `_test.go` files:
+
+    go get github.com/chienhalan5000-ecm/contracts@v0.2.0 && go mod tidy
+
+    schema, err := contracts.Files.ReadFile("events/pricing/pricing.dev.pinged.schema.json")
+
+**Laravel**, from the git tag. `composer.json` of the service, where the type is `git` and not `vcs` for the reason in the README
+of `outbox`:
+
+    "repositories": [{"type": "git", "url": "https://github.com/chienhalan5000-ecm/contracts.git"}],
+    "require-dev": {"chienhalan5000-ecm/contracts": "0.2.0"}
+
+    file_get_contents(base_path('vendor/chienhalan5000-ecm/contracts/events/seller/seller.dev.pinged.schema.json'))
+
+Go and Composer read this public repo over HTTPS and need no key or token.
+
+What to test:
+
+- Publisher: check the payload in the outbox table against the schema, with unknown fields forbidden. `pricing` and `seller` do
+  this in their test of `/dev/ping`, with `ajv` and with `opis/json-schema`.
+- Consumer: feed the examples of the schema to the event handler. `search` does this in `worker_test.go`.
+
+`example/publisher.test.mjs` shows both in 30 lines. For a publisher in Go, `github.com/santhosh-tekuri/jsonschema/v6` reads the
+same files (not tried here yet).
 
 ## Release
 
-After a merge that changes `events/` or `openapi/`: tag `main` with the next version, `git tag v0.2.0 && git push origin
-v0.2.0`. New things raise the middle number, texts the last one.
+One tag is the version for all three languages.
+
+1. In the pull request that changes `events/` or `openapi/` raise `version`: `npm version 0.3.0 --no-git-tag-version`. New things
+   raise the middle number, texts the last one.
+2. After the merge tag that commit: `git fetch origin && git tag -a v0.3.0 -m "What changed" origin/main && git push origin v0.3.0`.
+   `publish.yml` checks that the tag is the version in `package.json` and on `main`, runs `npm run check` and publishes the npm
+   package. Go and Composer read the tag.
+
+Never move a tag, and a published version cannot be published again: a mistake gets a new number.
 
 ## CI
 
-`ci.yml` runs the two commands above; a pull request is compared with `main`, a push with the commit before it.
-`security.yml` is the scan every repo has (RESULTS.md of the repo `ci`).
+`ci.yml` runs `check` and `compat`; a pull request is compared with `main`, a push with the commit before it.
+`publish.yml` runs on a tag, see "Release". `security.yml` is the scan every repo has (RESULTS.md of the repo `ci`).
 
 The comparison uses [oasdiff](https://github.com/oasdiff/oasdiff) (Apache 2.0). It compares APIs, so `compat.mjs` presents
 each event as an endpoint that receives and returns it. `test/compat.test.mjs` lists what must count as breaking.
