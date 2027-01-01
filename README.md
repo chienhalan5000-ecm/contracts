@@ -112,10 +112,11 @@ One tag is the version for all three languages.
    package. Go and Composer read the tag.
 
 Never move a tag, and a published version cannot be published again: a mistake gets a new number.
+When `publish.yml` is red, no service may take that number in Go or Composer either, because those two do not wait for it.
 
 ## CI
 
-`ci.yml` runs `check` and `compat`; a pull request is compared with `main`, a push with the commit before it.
+`ci.yml` runs `check` and `compat`, tests the Go module and validates `composer.json`; a pull request is compared with `main`, a push with the commit before it.
 `publish.yml` runs on a tag, see "Release". `security.yml` is the scan every repo has (RESULTS.md of the repo `ci`).
 
 The comparison uses [oasdiff](https://github.com/oasdiff/oasdiff) (Apache 2.0). It compares APIs, so `compat.mjs` presents
