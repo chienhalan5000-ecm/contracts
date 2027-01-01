@@ -89,7 +89,7 @@ v0.2.0`. New things raise the middle number, texts the last one.
 ## CI
 
 `ci.yml` runs the two commands above; a pull request is compared with `main`, a push with the commit before it.
-`security.yml` is the scan every repo has (`infra/ci/RESULTS.md`).
+`security.yml` is the scan every repo has (RESULTS.md of the repo `ci`).
 
 The comparison uses [oasdiff](https://github.com/oasdiff/oasdiff) (Apache 2.0). It compares APIs, so `compat.mjs` presents
 each event as an endpoint that receives and returns it. `test/compat.test.mjs` lists what must count as breaking.
