@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  # No job with the tests before it: there is nothing to build, so `npm run build` is `npm run check`.
+  # No job with the tests before it: the npm package needs no build, so `npm run build` is `npm run check`.
   publish:
     permissions:
       contents: read
